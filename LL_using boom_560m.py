@@ -18,9 +18,9 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 # ---------------------------------------------------------------------------
 
 DATA_PATH = "dataset.csv"
-OUTPUT_PATH = "gpt_results.csv"
+OUTPUT_PATH = "LL_using boom_560m_results.csv"
 
-DIALECTS = ["standard", "netrokona", "chapainawabganj"]
+DIALECTS = ["standard", "netrokona", "barishal", "chapainawabganj"]
 
 # Choose ONE (recommended: BLOOM for Bengali)
 MODEL_NAME = "bigscience/bloom-560m"

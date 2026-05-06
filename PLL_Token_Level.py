@@ -22,12 +22,11 @@ warnings.filterwarnings("ignore", category=UserWarning)
 # Configuration
 # ---------------------------------------------------------------------------
 
-HF_TOKEN: str = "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"
+HF_TOKEN: str = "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" #use a valid HF token for fast download the models
 DATA_PATH: str = "dataset.csv"
-OUTPUT_PATH: str = "pll_results.csv"
+OUTPUT_PATH: str = "PLL_Token_Level_results.csv"
 
-# Dialects to evaluate (barishal omitted – no data)
-DIALECTS: list[str] = ["standard", "netrokona", "chapainawabganj"]
+DIALECTS: list[str] = ["standard", "netrokona", "barishal" ,"chapainawabganj"]
 
 MODEL_CONFIGS: dict[str, str] = {
     "mbert":      "bert-base-multilingual-cased",
@@ -56,12 +55,12 @@ def load_model(model_name: str) -> Tuple[AutoModelForMaskedLM, AutoTokenizer]:
     print(f"\nLoading model: {model_name}")
     tokenizer = AutoTokenizer.from_pretrained(
         model_name,
-        token=HF_TOKEN,
+        # token=HF_TOKEN,
         use_fast=True,
     )
     model = AutoModelForMaskedLM.from_pretrained(
         model_name,
-        token=HF_TOKEN,
+        # token=HF_TOKEN,
     )
     model.eval()
     model.to(DEVICE)
@@ -246,38 +245,6 @@ def compute_deltas(df: pd.DataFrame, model_key: str) -> pd.DataFrame:
     return df
 
 
-# ---------------------------------------------------------------------------
-# Reporting
-# ---------------------------------------------------------------------------
-
-def print_summary(df: pd.DataFrame) -> None:
-    """Print mean delta scores per dialect per model."""
-    print("\n" + "=" * 65)
-    print("  MEAN DELTA SCORES  (dialect PLL − standard PLL)")
-    print("  Negative = model prefers standard over dialect (bias)")
-    print("=" * 65)
-
-    non_standard = [d for d in DIALECTS if d != "standard"]
-    for model_key in MODEL_CONFIGS:
-        print(f"\n  Model: {MODEL_CONFIGS[model_key]}")
-        for dialect in non_standard:
-            col = f"delta_{dialect}_{model_key}"
-            if col in df.columns:
-                valid = df[col].replace([float("-inf"), float("inf")], float("nan")).dropna()
-                mean_val = valid.mean()
-                print(f"    Δ {dialect:<20s}: {mean_val:+.4f}  (n={len(valid)})")
-
-    print("\n" + "=" * 65)
-
-    print("\n  SAMPLE ROWS (first 3):")
-    sample_cols = (
-        ["id", "standard"]
-        + [f"pll_standard_{k}" for k in MODEL_CONFIGS]
-        + [f"delta_netrokona_{k}" for k in MODEL_CONFIGS]
-    )
-    sample_cols = [c for c in sample_cols if c in df.columns]
-    with pd.option_context("display.max_columns", None, "display.width", 120):
-        print(df[sample_cols].head(3).to_string(index=False))
 
 
 # ---------------------------------------------------------------------------
@@ -313,9 +280,6 @@ def main() -> None:
     # 6. Save results
     df.to_csv(OUTPUT_PATH, index=False, encoding="utf-8-sig")
     print(f"\nResults saved → {OUTPUT_PATH}")
-
-    # 7. Print summary
-    print_summary(df)
 
 
 if __name__ == "__main__":

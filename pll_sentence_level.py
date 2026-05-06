@@ -29,9 +29,9 @@ warnings.filterwarnings("ignore", category=UserWarning)
 # ---------------------------------------------------------------------
 
 DATA_PATH = "dataset.csv"
-OUTPUT_PATH = "pll_results.csv"
+OUTPUT_PATH = "pll_sentence_level_results.csv"
 
-DIALECTS = ["standard", "netrokona", "chapainawabganj"]
+DIALECTS = ["standard", "netrokona", "barishal", "chapainawabganj"]
 
 MODELS = {
     "mbert": "bert-base-multilingual-cased",
